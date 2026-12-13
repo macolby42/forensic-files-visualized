@@ -2,8 +2,7 @@
 interface Props { title: string }
 const { title } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const path = Astro.url.pathname;
-const onEpisodes = path.includes('/episodes');
+const onEpisodes = Astro.url.pathname.includes('/episodes');
 ---
 <!doctype html>
 <html lang="en">
@@ -12,11 +11,19 @@ const onEpisodes = path.includes('/episodes');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content="Data visualizations of every Forensic Files episode: crimes, victims, forensic methods and places." />
+    <script is:inline>try { if (localStorage.getItem('ff-retro') === '1') document.documentElement.classList.add('retro'); } catch (e) {}</script>
   </head>
   <body>
-    <div class="crt" aria-hidden="true"></div>
+    <div class="crt retro-only" aria-hidden="true"></div>
 
-    <header class="masthead">
+    <header class="plain">
+      <nav>
+        <a class="brand" href={base}>Forensic Files, Visualized</a>
+        <a href={`${base}episodes/`}>All episodes</a>
+      </nav>
+    </header>
+
+    <header class="masthead retro-only">
       <div class="lens" aria-hidden="true"><div class="specimen"></div><div class="reticle"></div></div>
       <div class="titles">
         <p class="casefile">CASE FILE No. 404 &mdash; EVIDENCE LOG</p>
@@ -25,28 +32,19 @@ const onEpisodes = path.includes('/episodes');
       </div>
     </header>
 
-    <div class="marquee" aria-hidden="true">
-      <span>&#9733; NEW! &#9733; 404 cases entered into evidence &#9733; Now with a US map! &#9733; Sign the guestbook &#9733; Trace evidence outnumbers DNA &#9733; 30 innocent people cleared &#9733;</span>
+    <div class="marquee retro-only" aria-hidden="true">
+      <span>&#9733; 404 cases entered into evidence &#9733; Now with a US map! &#9733; Trace evidence outnumbers DNA &#9733; 30 innocent people cleared &#9733; 12 outbreaks solved by disease detectives &#9733;</span>
     </div>
 
     <table class="layout" role="presentation">
       <tr>
-        <td class="sidebar">
+        <td class="sidebar retro-only">
           <nav aria-label="Site">
             <p class="navhead">:: NAVIGATION ::</p>
             <a class:list={['btn', { on: !onEpisodes }]} href={base}>&#128269; Case Index</a>
             <a class:list={['btn', { on: onEpisodes }]} href={`${base}episodes/`}>&#128193; Evidence Locker</a>
             <a class="btn" href="https://en.wikipedia.org/wiki/List_of_Forensic_Files_episodes">&#128279; Links</a>
           </nav>
-
-          <div class="construction" role="note"><span>UNDER</span><span>CONSTRUCTION</span></div>
-
-          <div class="counter">
-            <p>You are visitor #</p>
-            <div class="digits" aria-label="Visitor number 0040404">{'0040404'.split('').map((d) => <span>{d}</span>)}</div>
-          </div>
-
-          <p class="best">Best viewed in<br /><b>Netscape Navigator 4.0</b><br />at 800 &times; 600</p>
           <p class="best">Last updated:<br />12/12/2026</p>
         </td>
         <td class="content">
@@ -56,18 +54,94 @@ const onEpisodes = path.includes('/episodes');
     </table>
 
     <footer>
-      <hr />
-      <p class="ring">&laquo; Prev &nbsp;|&nbsp; <b>True Crime Data Webring</b> &nbsp;|&nbsp; Next &raquo;</p>
-      <p>An unofficial fan page. Not affiliated with the show or its producers.
-        Episode lists and synopses from <a href="https://www.tvmaze.com/shows/3262/forensic-files">TVmaze</a> and
+      <hr class="retro-only" />
+      <p>An unofficial fan project, not affiliated with the show or its producers.
+        Episode lists and synopses from <a href="https://www.tvmaze.com/shows/3262/forensic-files">TVmaze</a> and{' '}
         <a href="https://en.wikipedia.org/wiki/List_of_Forensic_Files_episodes">Wikipedia</a> (CC BY-SA).
         Case details were extracted from those synopses with AI and may contain errors.</p>
-      <p class="tiny">Made with Notepad &#9643; No frames were harmed</p>
+      <button type="button" class="rewind" id="rewind" aria-pressed="false">
+        <span class="modern-only">&#9664;&#9664; Be kind, rewind</span>
+        <span class="retro-only">&#9654;&#9654; Fast-forward to today</span>
+      </button>
     </footer>
+    <script is:inline>
+      (function () {
+        var root = document.documentElement, btn = document.getElementById('rewind');
+        function sync() { btn.setAttribute('aria-pressed', root.classList.contains('retro') ? 'true' : 'false'); }
+        sync();
+        btn.addEventListener('click', function () {
+          var on = root.classList.toggle('retro');
+          try { localStorage.setItem('ff-retro', on ? '1' : '0'); } catch (e) {}
+          sync();
+          if (on) window.scrollTo({ top: 0 });
+          document.dispatchEvent(new Event('themechange'));
+        });
+      })();
+    </script>
   </body>
 </html>
 <style is:global>
   :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --border: rgba(11, 11, 11, 0.1);
+    --link: #1b64be;
+    --empty: #efefef;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --series-4: #f2a600;
+    --seq-1: #84b9f3;
+    --seq-2: #519ced;
+    --seq-3: #257de0;
+    --seq-4: #1b64be;
+    --seq-5: #0f4a96;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #303030;
+      --border: rgba(255, 255, 255, 0.1);
+      --link: #6aabf1;
+      --empty: #383838;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --series-3: #00a888;
+      --series-4: #d28e05;
+      --seq-1: #0e3d7e;
+      --seq-2: #1757ac;
+      --seq-3: #2370cd;
+      --seq-4: #338ced;
+      --seq-5: #84b9f3;
+    }
+  }
+  html { background: var(--page); color: var(--text-primary); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.5; }
+  body { max-width: 72rem; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+  a { color: var(--link); }
+  header.plain nav { display: flex; gap: 1.5rem; align-items: baseline; padding: 0.5rem 0 1.5rem; }
+  header.plain nav .brand { font-weight: 700; font-size: 1.1rem; color: var(--text-primary); text-decoration: none; }
+  footer { margin-top: 4rem; font-size: 0.8rem; color: var(--text-secondary); }
+  h1 { font-size: 2.25rem; line-height: 1.15; margin: 0.5rem 0; }
+  h2 { font-size: 1.4rem; margin: 3rem 0 0.25rem; }
+  .lede { color: var(--text-secondary); max-width: 44rem; margin-top: 0; }
+
+  /* Layout table is invisible in the modern theme */
+  table.layout, table.layout > tbody, table.layout > tbody > tr, table.layout > tbody > tr > td.content { display: block; width: auto; padding: 0; }
+  html:not(.retro) .retro-only, html.retro .modern-only, html.retro header.plain, html.retro .home-title { display: none !important; }
+  .rewind { display: block; margin: 1.5rem auto 0; background: none; border: 0; padding: 0.25rem 0.5rem; cursor: pointer;
+    font: 0.7rem 'Courier New', monospace; letter-spacing: 0.1em; color: var(--text-secondary); opacity: 0.45; }
+  .rewind:hover, .rewind:focus-visible { opacity: 1; }
+
+  /* ===== Easter egg: 1996 evidence-log theme ===== */
+  html.retro {
     color-scheme: dark;
     --page: #050a06;
     --surface-1: #0a120c;
@@ -92,7 +166,8 @@ const onEpisodes = path.includes('/episodes');
     --bevel-hi: #4f7a5a;
     --bevel-lo: #020402;
   }
-  html {
+
+  html.retro {
     background:
       radial-gradient(ellipse at 50% 0%, rgba(61, 220, 132, 0.10), transparent 60%),
       var(--page);
@@ -101,110 +176,105 @@ const onEpisodes = path.includes('/episodes');
     font-size: 15px;
     line-height: 1.5;
   }
-  body { max-width: 66rem; margin: 0 auto; padding: 1rem; }
-  a { color: var(--link); }
-  a:visited { color: var(--visited); }
+  html.retro body { max-width: 66rem; margin: 0 auto; padding: 1rem; }
+  html.retro a { color: var(--link); }
+  html.retro a:visited { color: var(--visited); }
 
   /* CRT scanlines over everything */
-  .crt { position: fixed; inset: 0; pointer-events: none; z-index: 10;
+  html.retro .crt { position: fixed; inset: 0; pointer-events: none; z-index: 10;
     background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.22) 2px 3px);
     mix-blend-mode: multiply; }
 
   /* Masthead: microscope view + typewriter title */
-  .masthead { display: flex; gap: 1.5rem; align-items: center; padding: 1.25rem 0 1rem; }
-  .lens { position: relative; flex: none; width: 112px; height: 112px; border-radius: 50%;
+  html.retro .masthead { display: flex; gap: 1.5rem; align-items: center; padding: 1.25rem 0 1rem; }
+  html.retro .lens { position: relative; flex: none; width: 112px; height: 112px; border-radius: 50%;
     background: radial-gradient(circle at 40% 35%, #1d4a2b, #07110a 70%);
     box-shadow: 0 0 0 6px #111, 0 0 0 8px var(--border), 0 0 30px rgba(61, 220, 132, 0.35), inset 0 0 30px #000; overflow: hidden; }
-  .specimen { position: absolute; inset: 18%; border-radius: 50%;
+  html.retro .specimen { position: absolute; inset: 18%; border-radius: 50%;
     background:
       repeating-radial-gradient(ellipse at 45% 55%, transparent 0 5px, rgba(61, 220, 132, 0.55) 5px 6px);
     filter: blur(0.3px); animation: focus 6s ease-in-out infinite; }
-  .reticle { position: absolute; inset: 0; border-radius: 50%;
+  html.retro .reticle { position: absolute; inset: 0; border-radius: 50%;
     background:
       linear-gradient(var(--glow), var(--glow)) center / 1px 100% no-repeat,
       linear-gradient(var(--glow), var(--glow)) center / 100% 1px no-repeat;
     opacity: 0.45; }
   @keyframes focus { 0%, 100% { filter: blur(2px); transform: scale(1.05); } 50% { filter: blur(0); transform: scale(1); } }
 
-  .casefile { margin: 0; font-family: 'Courier New', monospace; font-size: 0.8rem; letter-spacing: 0.2em; color: var(--text-secondary); }
-  .brand { color: var(--glow) !important; text-decoration: none; }
-  .type { display: inline-block; font-family: 'Courier New', monospace; font-weight: 700; font-size: clamp(1.5rem, 4vw, 2.6rem);
+  html.retro .casefile { margin: 0; font-family: 'Courier New', monospace; font-size: 0.8rem; letter-spacing: 0.2em; color: var(--text-secondary); }
+  html.retro .brand { color: var(--glow) !important; text-decoration: none; }
+  html.retro .type { display: inline-block; font-family: 'Courier New', monospace; font-weight: 700; font-size: clamp(1.5rem, 4vw, 2.6rem);
     letter-spacing: 0.06em; text-shadow: 0 0 8px rgba(61, 220, 132, 0.7); white-space: nowrap; overflow: hidden;
     border-right: 0.12em solid var(--glow); width: 26ch;
     animation: typing 2.6s steps(26, end) both, caret 0.8s step-end infinite; }
   @keyframes typing { from { width: 0; } to { width: 26ch; } }
   @keyframes caret { 50% { border-color: transparent; } }
-  .tagline { margin: 0.2rem 0 0; font-family: 'Times New Roman', Times, serif; font-style: italic; color: var(--text-secondary); }
+  html.retro .tagline { margin: 0.2rem 0 0; font-family: 'Times New Roman', Times, serif; font-style: italic; color: var(--text-secondary); }
 
   /* Marquee */
-  .marquee { overflow: hidden; white-space: nowrap; border: 2px inset var(--border); background: #000; color: #ffd257;
+  html.retro .marquee { overflow: hidden; white-space: nowrap; border: 2px inset var(--border); background: #000; color: #ffd257;
     font-family: 'Courier New', monospace; font-weight: 700; padding: 0.25rem 0; margin-bottom: 1rem; }
-  .marquee span { display: inline-block; padding-left: 100%; animation: scroll 28s linear infinite; }
+  html.retro .marquee span { display: inline-block; padding-left: 100%; animation: scroll 28s linear infinite; }
   @keyframes scroll { to { transform: translateX(-100%); } }
 
   /* Table layout, like it's 1999 */
-  table.layout { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
-  td.sidebar { width: 12rem; vertical-align: top; padding-right: 1rem; }
-  td.content { vertical-align: top; min-width: 0; }
+  html.retro table.layout { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+  html.retro td.sidebar { width: 12rem; vertical-align: top; padding-right: 1rem; }
+  html.retro td.content { vertical-align: top; min-width: 0; }
+  html.retro table.layout { display: table; } html.retro table.layout > tbody { display: table-row-group; } html.retro table.layout > tbody > tr { display: table-row; }
+  html.retro table.layout > tbody > tr > td { display: table-cell; }
   /* Episode table: 1998 spreadsheet */
-  .scroll { border-radius: 0 !important; border: 2px inset var(--border) !important; background: #000 !important; }
-  .scroll table { font-family: 'Courier New', monospace; }
-  .scroll th { background: linear-gradient(#1d4a2c, #0f2618); color: #ffd257 !important; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid #2c5a3a; }
-  .scroll td { border: 1px solid #16301f; }
-  .scroll tbody tr:nth-child(even) { background: #07110a; }
-  input, select { border-radius: 0 !important; font-family: 'Courier New', monospace; background: #000 !important; color: var(--text-primary) !important; border: 2px inset var(--border) !important; }
-  .navhead { font-family: 'Courier New', monospace; font-size: 0.75rem; color: var(--text-secondary); text-align: center; margin: 0 0 0.5rem; }
-  .btn { display: block; margin-bottom: 0.4rem; padding: 0.35rem 0.5rem; font-size: 0.85rem; font-weight: 700; text-decoration: none;
+  html.retro .scroll { border-radius: 0 !important; border: 2px inset var(--border) !important; background: #000 !important; }
+  html.retro .scroll table { font-family: 'Courier New', monospace; }
+  html.retro .scroll th { background: linear-gradient(#1d4a2c, #0f2618); color: #ffd257 !important; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid #2c5a3a; }
+  html.retro .scroll td { border: 1px solid #16301f; }
+  html.retro .scroll tbody tr:nth-child(even) { background: #07110a; }
+  html.retro input, html.retro select { border-radius: 0 !important; font-family: 'Courier New', monospace; background: #000 !important; color: var(--text-primary) !important; border: 2px inset var(--border) !important; }
+  html.retro .navhead { font-family: 'Courier New', monospace; font-size: 0.75rem; color: var(--text-secondary); text-align: center; margin: 0 0 0.5rem; }
+  html.retro .btn { display: block; margin-bottom: 0.4rem; padding: 0.35rem 0.5rem; font-size: 0.85rem; font-weight: 700; text-decoration: none;
     color: #0a120c !important; background: linear-gradient(#bfe8c9, #7fbf8f);
     border: 2px outset #a9d8b4; }
-  .btn:hover { background: linear-gradient(#d9ffe2, #96d6a6); }
-  .btn:active, .btn.on { border-style: inset; background: linear-gradient(#7fbf8f, #bfe8c9); }
-  .construction { margin: 1.25rem 0; padding: 0.4rem; text-align: center; font: 700 0.7rem/1.3 Verdana, sans-serif; color: #000;
-    background: repeating-linear-gradient(135deg, #ffd200 0 10px, #111 10px 20px); }
-  .construction span { display: block; background: #ffd200; margin: 0.1rem 0.4rem; }
-  .counter { text-align: center; font-size: 0.75rem; color: var(--text-secondary); }
-  .counter p { margin: 0 0 0.25rem; }
-  .digits { display: inline-flex; gap: 2px; padding: 3px; background: #000; border: 2px inset var(--border); }
-  .digits span { font: 700 1rem 'Courier New', monospace; color: #ff3b3b; background: #1a0000; padding: 0 3px; text-shadow: 0 0 4px #ff3b3b; }
-  .best { font-size: 0.7rem; color: var(--text-secondary); text-align: center; margin-top: 1rem; }
+  html.retro .btn:hover { background: linear-gradient(#d9ffe2, #96d6a6); }
+  html.retro .btn:active, html.retro .btn.on { border-style: inset; background: linear-gradient(#7fbf8f, #bfe8c9); }
 
-  h1 { font-family: 'Courier New', monospace; color: var(--glow); font-size: 1.9rem; letter-spacing: 0.04em; margin: 0.25rem 0; text-shadow: 0 0 6px rgba(61,220,132,0.5); }
-  h2 { font-family: 'Courier New', monospace; font-size: 1.2rem; letter-spacing: 0.08em; text-transform: uppercase; color: #ffd257;
+  html.retro .best { font-size: 0.7rem; color: var(--text-secondary); text-align: center; margin-top: 1rem; }
+  html.retro h1 { font-family: 'Courier New', monospace; color: var(--glow); font-size: 1.9rem; letter-spacing: 0.04em; margin: 0.25rem 0; text-shadow: 0 0 6px rgba(61,220,132,0.5); }
+  html.retro h2 { font-family: 'Courier New', monospace; font-size: 1.2rem; letter-spacing: 0.08em; text-transform: uppercase; color: #ffd257;
     margin: 2.5rem 0 0.25rem; padding-bottom: 0.2rem; border-bottom: 3px double #6b5a1f; }
-  h2::before { content: '\25B6\00a0'; color: var(--glow); }
-  .lede { color: var(--text-secondary); margin-top: 0.25rem; }
-  hr { border: 0; border-top: 2px groove var(--border); margin: 2rem 0 1rem; }
+  html.retro h2::before { content: '\25B6\00a0'; color: var(--glow); }
+  html.retro .lede { color: var(--text-secondary); margin-top: 0.25rem; }
+  html.retro hr { border: 0; border-top: 2px groove var(--border); margin: 2rem 0 1rem; }
 
   /* Cards become numbered exhibits in a beveled window */
-  body { counter-reset: exhibit; }
-  .card { counter-increment: exhibit; background: var(--surface-1) !important; border: 2px outset var(--bevel-hi) !important;
+  html.retro body { counter-reset: exhibit; }
+  html.retro .card { counter-increment: exhibit; background: var(--surface-1) !important; border: 2px outset var(--bevel-hi) !important;
     border-radius: 0 !important; padding: 0 !important; box-shadow: 4px 4px 0 #000; }
-  .card > h3 { margin: 0 !important; padding: 0.3rem 0.6rem; font: 700 0.85rem 'Courier New', monospace !important; letter-spacing: 0.06em;
+  html.retro .card > h3 { margin: 0 !important; padding: 0.3rem 0.6rem; font: 700 0.85rem 'Courier New', monospace !important; letter-spacing: 0.06em;
     color: #eafff0; background: linear-gradient(90deg, #13502b, #0a120c); text-transform: uppercase; }
-  .card > h3::before { content: 'EXHIBIT ' counter(exhibit, upper-alpha) ' \2014\00a0'; color: #ffd257; }
-  .card > .sub, .card > .note, .card > .figure, .card > details { margin-left: 1rem !important; margin-right: 1rem !important; }
-  .card > .sub { margin-top: 0.6rem !important; font-family: 'Times New Roman', serif; font-style: italic; }
-  .card > details { padding-bottom: 0.8rem; }
-  .card summary { cursor: pointer; color: var(--link); text-decoration: underline; }
+  html.retro .card > h3::before { content: 'EXHIBIT ' counter(exhibit, upper-alpha) ' \2014\00a0'; color: #ffd257; }
+  html.retro .card > .sub, html.retro .card > .note, html.retro .card > .figure, html.retro .card > details { margin-left: 1rem !important; margin-right: 1rem !important; }
+  html.retro .card > .sub { margin-top: 0.6rem !important; font-family: 'Times New Roman', serif; font-style: italic; }
+  html.retro .card > details { padding-bottom: 0.8rem; }
+  html.retro .card summary { cursor: pointer; color: var(--link); text-decoration: underline; }
 
   /* Stat tiles as LED readouts */
-  .stats li { background: #000 !important; border: 3px inset var(--border) !important; border-radius: 0 !important; text-align: center; }
-  .stats .value { font-family: 'Courier New', monospace !important; color: var(--glow); text-shadow: 0 0 10px rgba(61,220,132,0.8); font-weight: 700 !important; }
-  .stats .label { font-family: 'Courier New', monospace; text-transform: uppercase; font-size: 0.75rem !important; letter-spacing: 0.1em; }
+  html.retro .stats li { background: #000 !important; border: 3px inset var(--border) !important; border-radius: 0 !important; text-align: center; }
+  html.retro .stats .value { font-family: 'Courier New', monospace !important; color: var(--glow); text-shadow: 0 0 10px rgba(61,220,132,0.8); font-weight: 700 !important; }
+  html.retro .stats .label { font-family: 'Courier New', monospace; text-transform: uppercase; font-size: 0.75rem !important; letter-spacing: 0.1em; }
 
-  footer { text-align: center; font-size: 0.8rem; color: var(--text-secondary); }
-  .ring { font-family: 'Courier New', monospace; color: var(--text-primary); }
-  .tiny { font-size: 0.7rem; }
+  html.retro footer { text-align: center; font-size: 0.8rem; color: var(--text-secondary); }
 
   @media (max-width: 720px) {
-    .type { font-size: 0.95rem; letter-spacing: 0.02em; }
-    table.layout, table.layout tbody, table.layout tr, td.sidebar, td.content { display: block; width: auto; padding: 0; }
-    td.sidebar nav { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-    td.sidebar .navhead, .construction, .counter, .best { display: none; }
-    .masthead { gap: 1rem; } .lens { width: 60px; height: 60px; }
+    html.retro .type { font-size: 0.95rem; letter-spacing: 0.02em; }
+    html.retro table.layout, html.retro table.layout > tbody, html.retro table.layout > tbody > tr, html.retro table.layout > tbody > tr > td { display: block; width: auto; padding: 0; }
+    html.retro td.sidebar nav { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    html.retro td.sidebar .navhead, html.retro td.sidebar .best { display: none; }
+    html.retro .masthead { gap: 1rem; } html.retro .lens { width: 60px; height: 60px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .type, .marquee span, .specimen { animation: none !important; width: auto; border-right: 0; }
-    .marquee span { padding-left: 0; }
+    html.retro .type, html.retro .marquee span, html.retro .specimen { animation: none !important; width: auto; border-right: 0; }
+    html.retro .marquee span { padding-left: 0; }
   }
+
+  html.retro .rewind { color: #ffd257; opacity: 0.8; }
 </style>

@@ -175,3 +175,4 @@ renderAll();
 let raf = 0;
 new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(renderAll); }).observe(document.body);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll);
+document.addEventListener('themechange', renderAll);
