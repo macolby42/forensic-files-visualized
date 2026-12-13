@@ -1,23 +1,77 @@
 ---
 import Base from '../layouts/Base.astro';
-import episodes from '../data/episodes.json';
+import ChartCard from '../components/ChartCard.astro';
+import EpisodeList from '../components/EpisodeList.astro';
+import {
+  episodes, caseTypes, methods, causes, causeUnknown, weapons, victimGender, suspectGender,
+  crimeCount, decades, yearKnown, methodTrend, byState, nonUS, exonerations, outbreaks,
+} from '../lib/data';
 
 const total = episodes.length;
 const homicides = episodes.filter((e) => e.case_type === 'homicide').length;
-const exonerations = episodes.filter((e) => e.exoneration).length;
-const outbreaks = episodes.filter((e) => e.case_type === 'outbreak').length;
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const homicidesTotal = homicides;
+const usKnown = byState.reduce((s, d) => s + d.count, 0);
 ---
 <Base title="Forensic Files, Visualized">
   <h1>Forensic Files, Visualized</h1>
-  <p>{total} episodes, broken down by case, victim, method and place.</p>
+  <p class="lede">Every episode of the long-running true-crime series, broken down by crime, victim, forensic method and place.</p>
+
   <ul class="stats">
-    <li><strong>{homicides}</strong> homicides</li>
-    <li><strong>{exonerations}</strong> exonerations</li>
-    <li><strong>{outbreaks}</strong> outbreaks</li>
+    <li><span class="value">{total}</span><span class="label">Episodes</span></li>
+    <li><span class="value">{homicides}</span><span class="label">Homicide cases</span></li>
+    <li><span class="value">{exonerations.length}</span><span class="label">Innocent people cleared</span></li>
+    <li><span class="value">{outbreaks.length}</span><span class="label">Outbreaks</span></li>
   </ul>
-  <p><em>Charts coming in step 3.</em></p>
+
+  <h2>The cases</h2>
+  <div class="grid">
+    <ChartCard id="chart-cases" title="What kind of case" subtitle="Episodes by case type"
+      columns={['Case type', 'Episodes']} rows={caseTypes.map((d) => [d.label, d.count])} />
+    <ChartCard id="chart-decades" title="When the crimes happened" subtitle={`Episodes by decade of the crime (${yearKnown} of ${total} with a known year)`}
+      columns={['Decade', 'Episodes']} rows={decades.map((d) => [d.key, d.count])} />
+  </div>
+
+  <h2>Victims and suspects</h2>
+  <ChartCard id="chart-gender" title="Who was harmed, and who did it" subtitle={`Share of ${crimeCount} crime episodes, by gender. "Both" means the episode has male and female victims (or suspects).`}
+    columns={['Group', 'Gender', 'Episodes', 'Share']}
+    rows={[...victimGender.map((d) => ['Victims', d.label, d.count, pct(d.share)]), ...suspectGender.map((d) => ['Suspects', d.label, d.count, pct(d.share)])]} />
+
+  <div class="grid">
+    <ChartCard id="chart-causes" title="Cause of death" subtitle={`Homicide episodes where the cause is known (${homicidesTotal - causeUnknown} of ${homicidesTotal})`}
+      columns={['Cause', 'Episodes']} rows={causes.map((d) => [d.label, d.count])} />
+    <ChartCard id="chart-weapons" title="Weapon" subtitle="Homicide episodes where the weapon is known"
+      columns={['Weapon', 'Episodes']} rows={weapons.map((d) => [d.label, d.count])} />
+  </div>
+
+  <h2>The science</h2>
+  <ChartCard id="chart-methods" title="The forensic methods that cracked the case" subtitle="Episodes featuring each method (top 15; an episode can feature several)"
+    columns={['Method', 'Episodes']} rows={methods.map((d) => [d.label, d.count])} />
+  <ChartCard id="chart-trend" title="How the science changed" subtitle="Share of episodes featuring each method, by decade of the crime (decades with 10+ episodes)"
+    columns={['Decade', 'Method', 'Share', 'Episodes in decade']} rows={methodTrend.map((d) => [d.decade, d.method, pct(d.share), d.n])} />
+
+  <h2>Where it happened</h2>
+  <ChartCard id="chart-map" title="Cases by US state" subtitle={`${usKnown} episodes with a known US state. Gray states have none.`}
+    columns={['State', 'Episodes']} rows={byState.map((d) => [d.name, d.count])}
+    note={`Outside the US: ${nonUS.map((d) => `${d.key} (${d.count})`).join(', ')}.`} />
+
+  <h2>Proving innocence</h2>
+  <p class="lede">{exonerations.length} episodes where forensic science cleared someone who had been suspected, charged or convicted.</p>
+  <EpisodeList items={exonerations} />
+
+  <h2>Not a murder at all</h2>
+  <p class="lede">{outbreaks.length} episodes follow disease detectives instead of homicide detectives.</p>
+  <EpisodeList items={outbreaks} />
+
+  <script>
+    import '../lib/charts';
+  </script>
 </Base>
 <style>
-  .stats { display: flex; gap: 2rem; list-style: none; padding: 0; }
-  .stats strong { display: block; font-size: 2rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 2rem 0; }
+  .stats li { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; }
+  .stats .value { display: block; font-size: 2.25rem; font-weight: 600; line-height: 1.1; }
+  .stats .label { color: var(--text-secondary); font-size: 0.9rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1rem; }
+  :global(.card) { margin-top: 1rem; }
 </style>

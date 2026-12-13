@@ -1,0 +1,18 @@
+---
+import type { Episode } from '../lib/data';
+interface Props { items: Episode[] }
+const { items } = Astro.props;
+---
+<ul class="eplist">
+  {items.map((e) => (
+    <li>
+      <a href={e.source_url}>{e.title}</a>
+      <span class="meta">{e.season === 'Special' ? 'Special' : `S${e.season}E${e.episode}`}{e.crime_year ? ` · ${e.crime_year}` : ''}{e.city || e.region ? ` · ${[e.city, e.region, e.country !== 'USA' ? e.country : null].filter(Boolean).join(', ')}` : ''}</span>
+    </li>
+  ))}
+</ul>
+<style>
+  .eplist { list-style: none; padding: 0; margin: 0.5rem 0 0; columns: 2 18rem; column-gap: 2rem; }
+  .eplist li { break-inside: avoid; padding: 0.3rem 0; border-bottom: 1px solid var(--grid); }
+  .meta { display: block; color: var(--text-secondary); font-size: 0.8rem; }
+</style>

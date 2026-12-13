@@ -1,16 +1,159 @@
 ---
 import Base from '../../layouts/Base.astro';
-import episodes from '../../data/episodes.json';
+import {
+  episodes, CASE_LABELS, CAUSE_LABELS, WEAPON_LABELS, GENDER_LABELS, METHOD_LABELS,
+} from '../../lib/data';
+
+const lab = (m: Record<string, string>, k: string) => m[k] ?? (k === 'unknown' || k === 'none' || k === 'N' ? '' : k);
+const caseOptions = Object.entries(CASE_LABELS);
+const methodOptions = Object.entries(METHOD_LABELS).sort((a, b) => a[1].localeCompare(b[1]));
 ---
 <Base title="All episodes · Forensic Files, Visualized">
   <h1>All episodes</h1>
-  <p><em>Sortable, filterable table coming in step 4.</em></p>
-  <table>
-    <thead><tr><th>Season</th><th>Ep</th><th>Title</th><th>Aired</th><th>Case</th></tr></thead>
-    <tbody>
-      {episodes.map((e) => (
-        <tr><td>{e.season}</td><td>{e.episode}</td><td><a href={e.source_url}>{e.title}</a></td><td>{e.air_date}</td><td>{e.case_type}</td></tr>
-      ))}
-    </tbody>
-  </table>
+  <p class="lede">Every episode and the case details behind the charts. Click a title to read its synopsis; click a column header to sort.</p>
+
+  <form class="filters" onsubmit="return false">
+    <input id="q" type="search" placeholder="Search titles, places, synopses" aria-label="Search" />
+    <select id="case" aria-label="Case type">
+      <option value="">All case types</option>
+      {caseOptions.map(([k, v]) => <option value={k}>{v}</option>)}
+    </select>
+    <select id="method" aria-label="Forensic method">
+      <option value="">All methods</option>
+      {methodOptions.map(([k, v]) => <option value={k}>{v}</option>)}
+    </select>
+    <label class="check"><input id="exon" type="checkbox" /> Innocent person cleared</label>
+    <span id="count" class="count" aria-live="polite"></span>
+  </form>
+
+  <div class="scroll">
+    <table id="eps">
+      <thead>
+        <tr>
+          <th data-sort="ep" data-type="num" aria-sort="ascending"><button>Ep</button></th>
+          <th data-sort="title"><button>Title</button></th>
+          <th data-sort="aired"><button>Aired</button></th>
+          <th data-sort="case"><button>Case</button></th>
+          <th data-sort="year" data-type="num"><button>Crime year</button></th>
+          <th data-sort="place"><button>Location</button></th>
+          <th data-sort="victim"><button>Victim</button></th>
+          <th data-sort="suspect"><button>Suspect</button></th>
+          <th data-sort="cause"><button>Cause</button></th>
+          <th data-sort="weapon"><button>Weapon</button></th>
+          <th>Methods</th>
+        </tr>
+      </thead>
+      <tbody>
+        {episodes.map((e) => {
+          const place = [e.city, e.region, e.country && e.country !== 'USA' ? e.country : null].filter(Boolean).join(', ');
+          const synopsis = e.wikipedia_summary || e.summary;
+          return (
+            <>
+              <tr class="row"
+                data-ep={e.id} data-title={e.title} data-aired={e.air_date} data-case={e.case_type}
+                data-year={e.crime_year ?? ''} data-place={place} data-victim={lab(GENDER_LABELS, e.victim_gender)}
+                data-suspect={lab(GENDER_LABELS, e.suspect_gender)} data-cause={lab(CAUSE_LABELS, e.cause_of_death)}
+                data-weapon={lab(WEAPON_LABELS, e.weapon)} data-methods={e.methods.join(' ')} data-exon={e.exoneration ? '1' : ''}
+                data-text={`${e.title} ${place} ${synopsis}`.toLowerCase()}>
+                <td class="num">{e.season === 'Special' ? 'Sp.' : `${e.season}.${e.episode}`}</td>
+                <td><button class="title" aria-expanded="false">{e.title}</button>{e.exoneration && <span class="tag">Cleared</span>}</td>
+                <td class="num">{e.air_date}</td>
+                <td>{CASE_LABELS[e.case_type] ?? e.case_type}</td>
+                <td class="num">{e.crime_year ?? ''}</td>
+                <td>{place}</td>
+                <td>{lab(GENDER_LABELS, e.victim_gender)}</td>
+                <td>{lab(GENDER_LABELS, e.suspect_gender)}</td>
+                <td>{lab(CAUSE_LABELS, e.cause_of_death)}</td>
+                <td>{lab(WEAPON_LABELS, e.weapon)}</td>
+                <td class="methods">{e.methods.map((m) => METHOD_LABELS[m] ?? m).join(', ')}</td>
+              </tr>
+              <tr class="detail" hidden>
+                <td colspan="11">
+                  <p>{synopsis}</p>
+                  <p class="src">Source: <a href={e.source_url}>TVmaze</a>{e.wikipedia_summary && <> · <a href="https://en.wikipedia.org/wiki/List_of_Forensic_Files_episodes">Wikipedia</a></>} · Extraction confidence: {{ H: 'high', M: 'medium', L: 'low' }[e.confidence]}</p>
+                </td>
+              </tr>
+            </>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const tbody = document.querySelector<HTMLTableSectionElement>('#eps tbody')!;
+    const pairs = [...tbody.querySelectorAll<HTMLTableRowElement>('tr.row')].map((r) => [r, r.nextElementSibling as HTMLTableRowElement] as const);
+    const q = document.querySelector<HTMLInputElement>('#q')!;
+    const caseSel = document.querySelector<HTMLSelectElement>('#case')!;
+    const methodSel = document.querySelector<HTMLSelectElement>('#method')!;
+    const exon = document.querySelector<HTMLInputElement>('#exon')!;
+    const count = document.querySelector('#count')!;
+
+    function filter() {
+      const text = q.value.trim().toLowerCase();
+      let shown = 0;
+      for (const [r, d] of pairs) {
+        const ok = (!text || r.dataset.text!.includes(text))
+          && (!caseSel.value || r.dataset.case === caseSel.value)
+          && (!methodSel.value || r.dataset.methods!.split(' ').includes(methodSel.value))
+          && (!exon.checked || r.dataset.exon === '1');
+        r.hidden = !ok;
+        if (!ok) d.hidden = true;
+        else if (r.querySelector('.title')!.getAttribute('aria-expanded') === 'true') d.hidden = false;
+        if (ok) shown++;
+      }
+      count.textContent = `${shown} of ${pairs.length} episodes`;
+    }
+    [q, caseSel, methodSel, exon].forEach((el) => el.addEventListener('input', filter));
+
+    tbody.addEventListener('click', (ev) => {
+      const btn = (ev.target as HTMLElement).closest('button.title');
+      if (!btn) return;
+      const row = btn.closest('tr')!;
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      (row.nextElementSibling as HTMLElement).hidden = !open;
+    });
+
+    document.querySelectorAll<HTMLTableCellElement>('th[data-sort]').forEach((th) => {
+      th.querySelector('button')!.addEventListener('click', () => {
+        const key = th.dataset.sort!;
+        const num = th.dataset.type === 'num';
+        const dir = th.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+        document.querySelectorAll('th[aria-sort]').forEach((h) => h.removeAttribute('aria-sort'));
+        th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+        const val = (r: HTMLTableRowElement) => r.dataset[key] ?? '';
+        pairs.sort(([a], [b]) => {
+          const va = val(a), vb = val(b);
+          if (!va && vb) return 1;
+          if (va && !vb) return -1;
+          return dir * (num ? Number(va) - Number(vb) : va.localeCompare(vb));
+        });
+        for (const [r, d] of pairs) tbody.append(r, d);
+      });
+    });
+    filter();
+  </script>
 </Base>
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1.5rem 0 1rem; }
+  .filters input[type='search'], .filters select { font: inherit; font-size: 0.9rem; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
+  .filters input[type='search'] { min-width: 16rem; flex: 1 1 16rem; }
+  .check { font-size: 0.9rem; display: flex; gap: 0.35rem; align-items: center; }
+  .count { color: var(--text-secondary); font-size: 0.85rem; margin-left: auto; }
+  .scroll { overflow-x: auto; background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 0.45rem 0.75rem; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { position: sticky; top: 0; background: var(--surface-1); white-space: nowrap; }
+  th button { all: unset; cursor: pointer; font-weight: 600; color: var(--text-secondary); }
+  th[aria-sort='ascending'] button::after { content: ' ↑'; }
+  th[aria-sort='descending'] button::after { content: ' ↓'; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.methods { color: var(--text-secondary); min-width: 12rem; }
+  button.title { all: unset; cursor: pointer; color: var(--link); font-weight: 500; }
+  button.title:focus-visible, th button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .tag { margin-left: 0.4rem; font-size: 0.7rem; padding: 0.05rem 0.4rem; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); white-space: nowrap; }
+  tr.detail td { background: var(--page); color: var(--text-primary); }
+  tr.detail p { max-width: 60rem; margin: 0.25rem 0; }
+  .src { font-size: 0.75rem; color: var(--text-secondary); }
+</style>

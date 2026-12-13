@@ -9,27 +9,74 @@ const base = import.meta.env.BASE_URL;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content="Data visualizations of all 400+ Forensic Files episodes." />
+    <meta name="description" content="Data visualizations of every Forensic Files episode: crimes, victims, forensic methods and places." />
   </head>
   <body>
     <header>
       <nav>
-        <a href={base}>Forensic Files, Visualized</a>
+        <a class="brand" href={base}>Forensic Files, Visualized</a>
         <a href={`${base}episodes/`}>All episodes</a>
       </nav>
     </header>
     <main><slot /></main>
     <footer>
-      <p>Fan project, not affiliated with the show. Episode data and summaries from
-        <a href="https://www.tvmaze.com/shows/3262/forensic-files">TVmaze</a> (CC BY-SA).
-        Structured fields were extracted with AI and may contain errors.</p>
+      <p>An unofficial fan project, not affiliated with the show or its producers.
+        Episode lists and synopses from <a href="https://www.tvmaze.com/shows/3262/forensic-files">TVmaze</a> and
+        <a href="https://en.wikipedia.org/wiki/List_of_Forensic_Files_episodes">Wikipedia</a> (CC BY-SA).
+        Case details were extracted from those synopses with AI and may contain errors.</p>
     </footer>
   </body>
 </html>
 <style is:global>
-  :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
-  body { max-width: 72rem; margin: 0 auto; padding: 1rem 1.5rem; }
-  nav { display: flex; gap: 1.5rem; align-items: baseline; }
-  nav a:first-child { font-weight: 700; font-size: 1.15rem; }
-  footer { margin-top: 4rem; font-size: 0.85rem; opacity: 0.75; }
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --border: rgba(11, 11, 11, 0.1);
+    --link: #1b64be;
+    --empty: #efefef;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --series-4: #f2a600;
+    --seq-1: #84b9f3;
+    --seq-2: #519ced;
+    --seq-3: #257de0;
+    --seq-4: #1b64be;
+    --seq-5: #0f4a96;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #303030;
+      --border: rgba(255, 255, 255, 0.1);
+      --link: #6aabf1;
+      --empty: #383838;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --series-3: #00a888;
+      --series-4: #d28e05;
+      --seq-1: #0e3d7e;
+      --seq-2: #1757ac;
+      --seq-3: #2370cd;
+      --seq-4: #338ced;
+      --seq-5: #84b9f3;
+    }
+  }
+  html { background: var(--page); color: var(--text-primary); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.5; }
+  body { max-width: 72rem; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+  a { color: var(--link); }
+  nav { display: flex; gap: 1.5rem; align-items: baseline; padding: 0.5rem 0 1.5rem; }
+  nav .brand { font-weight: 700; font-size: 1.1rem; color: var(--text-primary); text-decoration: none; }
+  footer { margin-top: 4rem; font-size: 0.8rem; color: var(--text-secondary); }
+  h1 { font-size: 2.25rem; line-height: 1.15; margin: 0.5rem 0; }
+  h2 { font-size: 1.4rem; margin: 3rem 0 0.25rem; }
+  .lede { color: var(--text-secondary); max-width: 44rem; margin-top: 0; }
 </style>

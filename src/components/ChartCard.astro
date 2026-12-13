@@ -1,0 +1,35 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  subtitle?: string;
+  columns: string[];
+  rows: (string | number)[][];
+  note?: string;
+}
+const { id, title, subtitle, columns, rows, note } = Astro.props;
+---
+<section class="card" aria-labelledby={`${id}-title`}>
+  <h3 id={`${id}-title`}>{title}</h3>
+  {subtitle && <p class="sub">{subtitle}</p>}
+  <slot />
+  <div class="figure" id={id} role="img" aria-label={`${title}. Data table below.`}></div>
+  {note && <p class="note">{note}</p>}
+  <details>
+    <summary>Show data</summary>
+    <table>
+      <thead><tr>{columns.map((c) => <th>{c}</th>)}</tr></thead>
+      <tbody>{rows.map((r) => <tr>{r.map((v) => <td>{v}</td>)}</tr>)}</tbody>
+    </table>
+  </details>
+</section>
+<style>
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; }
+  h3 { margin: 0; font-size: 1.05rem; }
+  .sub, .note { margin: 0.25rem 0 0.75rem; color: var(--text-secondary); font-size: 0.9rem; }
+  .note { margin-top: 0.5rem; font-size: 0.8rem; }
+  .figure { min-height: 120px; }
+  details { margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary); }
+  table { border-collapse: collapse; margin-top: 0.5rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 0.15rem 1rem 0.15rem 0; border-bottom: 1px solid var(--grid); }
+</style>
