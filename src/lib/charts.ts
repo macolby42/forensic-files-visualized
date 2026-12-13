@@ -25,7 +25,7 @@ function width(el: HTMLElement) {
 }
 
 function style(t: ReturnType<typeof theme>) {
-  return { background: 'transparent', color: t.ink2, fontSize: '12px', fontFamily: 'system-ui, sans-serif', overflow: 'visible' };
+  return { background: 'transparent', color: t.ink2, fontSize: '12px', fontFamily: css('--chart-font') || 'system-ui, sans-serif', overflow: 'visible' };
 }
 
 /** Ranked horizontal bars, single series. */
@@ -37,7 +37,7 @@ function rankedBars(id: string, data: { label: string; count: number }[], t: Ret
     Plot.plot({
       width: width(el),
       height: data.length * rowH + 30,
-      marginLeft: width(el) < 500 ? 150 : 190,
+      marginLeft: Math.min(width(el) * (width(el) < 500 ? 0.6 : 0.48), Math.max(...data.map((d) => d.label.length)) * 7.4 + 14),
       marginRight: 40,
       style: style(t),
       x: { axis: null },
