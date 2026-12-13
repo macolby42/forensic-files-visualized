@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import episodes from '../data/episodes.json';
+
+const total = episodes.length;
+const homicides = episodes.filter((e) => e.case_type === 'homicide').length;
+const exonerations = episodes.filter((e) => e.exoneration).length;
+const outbreaks = episodes.filter((e) => e.case_type === 'outbreak').length;
+---
+<Base title="Forensic Files, Visualized">
+  <h1>Forensic Files, Visualized</h1>
+  <p>{total} episodes, broken down by case, victim, method and place.</p>
+  <ul class="stats">
+    <li><strong>{homicides}</strong> homicides</li>
+    <li><strong>{exonerations}</strong> exonerations</li>
+    <li><strong>{outbreaks}</strong> outbreaks</li>
+  </ul>
+  <p><em>Charts coming in step 3.</em></p>
+</Base>
+<style>
+  .stats { display: flex; gap: 2rem; list-style: none; padding: 0; }
+  .stats strong { display: block; font-size: 2rem; }
+</style>

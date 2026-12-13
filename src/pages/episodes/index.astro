@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import episodes from '../../data/episodes.json';
+---
+<Base title="All episodes · Forensic Files, Visualized">
+  <h1>All episodes</h1>
+  <p><em>Sortable, filterable table coming in step 4.</em></p>
+  <table>
+    <thead><tr><th>Season</th><th>Ep</th><th>Title</th><th>Aired</th><th>Case</th></tr></thead>
+    <tbody>
+      {episodes.map((e) => (
+        <tr><td>{e.season}</td><td>{e.episode}</td><td><a href={e.source_url}>{e.title}</a></td><td>{e.air_date}</td><td>{e.case_type}</td></tr>
+      ))}
+    </tbody>
+  </table>
+</Base>
