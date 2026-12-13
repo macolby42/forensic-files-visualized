@@ -204,10 +204,10 @@ const onEpisodes = Astro.url.pathname.includes('/episodes');
   html.retro .casefile { margin: 0; font-family: 'Courier New', monospace; font-size: 0.8rem; letter-spacing: 0.2em; color: var(--text-secondary); }
   html.retro .brand { color: var(--glow) !important; text-decoration: none; }
   html.retro .type { display: inline-block; font-family: 'Courier New', monospace; font-weight: 700; font-size: clamp(1.5rem, 4vw, 2.6rem);
-    letter-spacing: 0.06em; text-shadow: 0 0 8px rgba(61, 220, 132, 0.7); white-space: nowrap; overflow: hidden;
-    border-right: 0.12em solid var(--glow); width: 26ch;
+    --ls: 0.06em; --typed: calc(26 * (1ch + var(--ls)) + 0.15em); letter-spacing: var(--ls); text-shadow: 0 0 8px rgba(61, 220, 132, 0.7); white-space: nowrap; overflow: hidden;
+    border-right: 0.12em solid var(--glow); width: var(--typed);
     animation: typing 2.6s steps(26, end) both, caret 0.8s step-end infinite; }
-  @keyframes typing { from { width: 0; } to { width: 26ch; } }
+  @keyframes typing { from { width: 0; } to { width: var(--typed); } }
   @keyframes caret { 50% { border-color: transparent; } }
   html.retro .tagline { margin: 0.2rem 0 0; font-family: 'Times New Roman', Times, serif; font-style: italic; color: var(--text-secondary); }
 
@@ -265,7 +265,7 @@ const onEpisodes = Astro.url.pathname.includes('/episodes');
   html.retro footer { text-align: center; font-size: 0.8rem; color: var(--text-secondary); }
 
   @media (max-width: 720px) {
-    html.retro .type { font-size: 0.95rem; letter-spacing: 0.02em; }
+    html.retro .type { font-size: 0.95rem; --ls: 0.02em; }
     html.retro table.layout, html.retro table.layout > tbody, html.retro table.layout > tbody > tr, html.retro table.layout > tbody > tr > td { display: block; width: auto; padding: 0; }
     html.retro td.sidebar nav { display: flex; gap: 0.4rem; flex-wrap: wrap; }
     html.retro td.sidebar .navhead, html.retro td.sidebar .best { display: none; }
